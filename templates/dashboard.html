@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Cloud Data Sharing{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>👋 Welcome, {{ name }}!</h2>
+    <p>You are authenticated and can upload/download files from the shared storage.</p>
+</div>
+
+<div class="card">
+    <h2>📤 Upload File</h2>
+    <div class="upload-zone" id="uploadZone">
+        <p style="font-size: 18px; margin-bottom: 10px;">📁 Drag & Drop or Click to Select</p>
+        <p style="color: #999; font-size: 13px;">Choose a file to upload to the shared storage</p>
+        <input type="file" id="fileInput" style="display: none;" />
+    </div>
+    <form method="POST" action="/upload" enctype="multipart/form-data" id="uploadForm" style="display: none;">
+        <input type="file" name="file" id="formFile" required />
+        <button type="submit" style="display: none;">Upload</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>📥 Shared Files</h2>
+    {% if state.files %}
+        <div class="file-list">
+            <table>
+                <thead>
+                    <tr>
+                        <th>📄 File Name</th>
+                        <th>👤 Uploaded By</th>
+                        <th>📊 Size</th>
+                        <th>⏰ Time</th>
+                        <th>⬇️ Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for file in state.files %}
+                    <tr>
+                        <td><strong>{{ file.name }}</strong></td>
+                        <td>{{ file.uploader }}</td>
+                        <td>{{ file.size }}</td>
+                        <td>{{ file.time }}</td>
+                        <td>
+                            <a href="/download/{{ file.name }}" style="color: #667eea; text-decoration: none;">
+                                Download ↓
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="info-box">
+            📭 No files yet. Be the first to upload!
+        </div>
+    {% endif %}
+</div>
+
+<div class="card" style="background: #f0f7ff; border-left: 4px solid #667eea;">
+    <h2>ℹ️ System Information</h2>
+    <ul style="margin-left: 20px; line-height: 2;">
+        <li><strong>Your Name:</strong> {{ name }}</li>
+        <li><strong>Protocol Status:</strong> ✓ Completed - Conference Key Established</li>
+        <li><strong>Total Participants:</strong> {{ state.registrations | length }}</li>
+        <li><strong>Shared Files:</strong> {{ state.files | length }}</li>
+        <li><strong>Max Group Size:</strong> {{ state.v }}</li>
+    </ul>
+</div>
+
+<script>
+const uploadZone = document.getElementById('uploadZone');
+const fileInput = document.getElementById('fileInput');
+const uploadForm = document.getElementById('uploadForm');
+const formFile = document.getElementById('formFile');
+
+uploadZone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+        formFile.files = e.target.files;
+        uploadForm.submit();
+    }
+});
+
+uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadZone.style.background = '#f0f0f0';
+});
+
+uploadZone.addEventListener('dragleave', () => {
+    uploadZone.style.background = '';
+});
+
+uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.style.background = '';
+    if (e.dataTransfer.files.length > 0) {
+        formFile.files = e.dataTransfer.files;
+        uploadForm.submit();
+    }
+});
+</script>
+
+{% endblock %}

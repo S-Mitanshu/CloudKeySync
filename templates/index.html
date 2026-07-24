@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Cloud Data Sharing{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>📊 System Status</h2>
+    {% if state.k %}
+        <div class="status">
+            <div class="status-item">
+                <div class="label">Prime (k)</div>
+                <div class="value">{{ state.k }}</div>
+            </div>
+            <div class="status-item">
+                <div class="label">Max Participants (v = k²+k+1)</div>
+                <div class="value">{{ state.v }}</div>
+            </div>
+            <div class="status-item">
+                <div class="label">Registered</div>
+                <div class="value">{{ state.registrations | length }}</div>
+            </div>
+            <div class="status-item">
+                <div class="label">Protocol Status</div>
+                <div class="value">{% if state.protocol_run %}✓ DONE{% else %}⏳ PENDING{% endif %}</div>
+            </div>
+        </div>
+        <div class="info-box">
+            <strong>Protocol:</strong> {% if state.protocol_run %}
+                ✓ Conference key established! {{ state.registrations | length }} participants ready.
+            {% else %}
+                Protocol not yet executed. Registered: {{ state.registrations | length }}/{{ state.v }}.
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="info-box">
+            ⚠️ <strong>Admin must configure the group first.</strong>
+        </div>
+    {% endif %}
+</div>
+
+{% if not session.get('name') %}
+<div class="card">
+    <h2>🚀 Quick Start</h2>
+    <p style="margin-bottom: 15px;">Choose your role:</p>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+        <div style="text-align: center;">
+            <p style="margin-bottom: 10px; font-weight: bold;">📋 Participant</p>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Register to join the group</p>
+            <a href="/register" style="display: inline-block; background: #667eea; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;">Register</a>
+        </div>
+        <div style="text-align: center;">
+            <p style="margin-bottom: 10px; font-weight: bold;">🔑 Already Registered?</p>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Log in with your token</p>
+            <a href="/login" style="display: inline-block; background: #764ba2; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;">Login</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if session.get('name') %}
+<div class="card">
+    <h2>✅ Authenticated User Panel</h2>
+    <p style="margin-bottom: 15px;">Welcome, <strong>{{ session['name'] }}</strong>! You have access to the shared file storage.</p>
+    <a href="/dashboard" style="display: inline-block; background: #667eea; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;">Go to Dashboard</a>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>📚 About This System</h2>
+    <p>This application implements a <strong>Symmetric Balanced Incomplete Block Design (SBIBD)</strong> based group key agreement protocol for secure cloud data sharing.</p>
+    <ul style="margin-top: 15px; margin-left: 20px; line-height: 1.8;">
+        <li><strong>Two-Round Protocol:</strong> All participants compute a shared conference key independently</li>
+        <li><strong>Bilinear Pairing:</strong> Uses modified Weil pairing over supersingular elliptic curves</li>
+        <li><strong>Fault Tolerance:</strong> Can recover from malicious participants using volunteer replacement</li>
+        <li><strong>Communication Complexity:</strong> O(√n) instead of O(n²)</li>
+    </ul>
+    <div class="info-box" style="margin-top: 15px;">
+        <strong>Reference:</strong> Shen et al., IEEE TDSC 2019 - "Block Design-Based Key Agreement for Group Data Sharing in Cloud Computing"
+    </div>
+</div>
+
+{% endblock %}

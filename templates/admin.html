@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel - Cloud Data Sharing{% endblock %}
+
+{% block content %}
+<div class="card" style="background: #ffebee; border-left: 4px solid #c00;">
+    <h2>🔑 Admin Panel</h2>
+    <p style="color: #c00;">⚠️ This page should be access-controlled in production!</p>
+</div>
+
+{% if not state.protocol_run %}
+<div class="card">
+    <h2>⚙️ Step 1: Configure Group Size</h2>
+    
+    {% if state.k %}
+        <div class="alert alert-ok">
+            ✓ Group configured with k={{ state.k }}, max {{ state.v }} participants.
+        </div>
+        <p style="margin: 15px 0;">
+            <strong>Current registrations:</strong> {{ state.registrations | length }}/{{ state.v }}
+        </p>
+        <button onclick="if(confirm('Reset configuration?')) window.location='/admin/reset';">Reset Configuration</button>
+    {% else %}
+        <div class="info-box">
+            Select a prime number k to determine the group size (v = k²+k+1).
+        </div>
+        
+        <form method="POST" action="/admin/setup">
+            <div class="form-group">
+                <label for="k">Choose Prime k:</label>
+                <select id="k" name="k" required>
+                    <option value="">-- Select --</option>
+                    <option value="2">2 (3 participants)</option>
+                    <option value="3">3 (13 participants)</option>
+                    <option value="5">5 (31 participants)</option>
+                    <option value="7">7 (57 participants)</option>
+                    <option value="11">11 (133 participants)</option>
+                    <option value="13">13 (183 participants)</option>
+                </select>
+            </div>
+            <button type="submit">Configure Group</button>
+        </form>
+    {% endif %}
+</div>
+
+{% if state.k and state.registrations %}
+<div class="card">
+    <h2>📋 Step 2: Execute Protocol</h2>
+    
+    <div class="info-box">
+        ✓ {{ state.registrations | length }} participant(s) registered. Ready to generate shared key.
+    </div>
+
+    <p style="margin: 15px 0 20px 0;">
+        Click below to execute the SBIBD key agreement protocol. This will:
+    </p>
+    <ul style="margin-left: 20px; margin-bottom: 20px; line-height: 1.8;">
+        <li>Generate a conference key based on the block design</li>
+        <li>Derive authentication tokens for each participant</li>
+        <li>Enable all registered participants to log in</li>
+    </ul>
+
+    <form method="POST" action="/admin/run_protocol" style="display: inline;">
+        <button type="submit" style="background: #ff9800; padding: 15px 40px; font-size: 16px;">
+            🚀 Run Protocol & Generate Keys
+        </button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>👥 Registered Participants</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for name, idx in state.registrations.items() %}
+            <tr>
+                <td>{{ idx + 1 }}</td>
+                <td>{{ name }}</td>
+                <td>✓ Waiting</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% else %}
+
+<div class="card">
+    <h2>✅ Protocol Execution Complete!</h2>
+    <div class="alert alert-ok">
+        ✓ Conference key successfully established for {{ state.registrations | length }} participants.
+    </div>
+
+    <p style="margin: 15px 0;">
+        <strong>Conference Key (hex):</strong><br/>
+        <code style="background: #f0f0f0; padding: 10px; display: block; word-break: break-all; font-size: 11px;">
+            {{ state.conference_key }}
+        </code>
+    </p>
+
+    <div class="info-box">
+        <strong>Next Steps:</strong>
+        <ol style="margin-top: 10px; margin-left: 15px;">
+            <li>Participants can now log in with their authentication tokens</li>
+            <li>Share the system URL with all participants</li>
+            <li>They will use their registered name + token to access files</li>
+        </ol>
+    </div>
+
+    <button onclick="window.location='/admin/token_list';">View All Tokens</button>
+</div>
+
+<div class="card">
+    <h2>👥 Participants & Tokens</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Participant</th>
+                <th>Authentication Token</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for name, token in state.keys_issued.items() %}
+            <tr>
+                <td><strong>{{ name }}</strong></td>
+                <td style="font-family: monospace; font-size: 12px;">{{ token }}</td>
+                <td>✓ Ready</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p style="font-size: 12px; color: #999; margin-top: 10px;">
+        💾 Save or share these tokens with participants via email or secure channel.
+    </p>
+</div>
+
+<div class="card">
+    <h2>📊 System Statistics</h2>
+    <div class="status">
+        <div class="status-item">
+            <div class="label">Prime (k)</div>
+            <div class="value">{{ state.k }}</div>
+        </div>
+        <div class="status-item">
+            <div class="label">Max Participants</div>
+            <div class="value">{{ state.v }}</div>
+        </div>
+        <div class="status-item">
+            <div class="label">Registered</div>
+            <div class="value">{{ state.registrations | length }}</div>
+        </div>
+        <div class="status-item">
+            <div class="label">Shared Files</div>
+            <div class="value">{{ state.files | length }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="background: #e8f5e9; border-left: 4px solid #4caf50;">
+    <h2>🔄 Reset System</h2>
+    <p>Start a new protocol execution with a different group size or participants.</p>
+    <button onclick="if(confirm('Delete all data and reset?')) window.location='/admin/reset';" 
+            style="background: #ff5252;">
+        Reset Everything
+    </button>
+</div>
+
+{% endif %}
+
+{% endblock %}

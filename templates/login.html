@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Cloud Data Sharing{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 40px auto;">
+    <h2>🔐 Login</h2>
+    
+    {% if not state.protocol_run %}
+        <div class="alert alert-error">
+            ⏳ Protocol not yet executed. The admin is still collecting registrations and will run the protocol soon.
+        </div>
+    {% else %}
+        <div class="info-box">
+            ✓ Protocol complete! Enter your credentials to access the shared file storage.
+        </div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+        <div class="form-group">
+            <label for="name">Participant Name:</label>
+            <input type="text" id="name" name="name" required placeholder="e.g., Alice" 
+                   autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label for="token">Authentication Token:</label>
+            <input type="text" id="token" name="token" required 
+                   placeholder="Your token (from registration email/confirmation)" 
+                   autocomplete="off" style="font-family: monospace; font-size: 12px;">
+            <small style="color: #999; margin-top: 5px; display: block;">
+                💡 Tip: You receive your token after the admin runs the protocol.
+            </small>
+        </div>
+
+        <button type="submit" style="width: 100%; margin-top: 20px;">Login</button>
+    </form>
+
+    <div style="margin-top: 25px; text-align: center; border-top: 1px solid #ddd; padding-top: 20px;">
+        <p style="margin-bottom: 10px; color: #666;">Not registered yet?</p>
+        <a href="/register" style="color: #667eea; text-decoration: none;">Create an account →</a>
+    </div>
+</div>
+
+<div class="card" style="max-width: 500px; margin: 20px auto; background: #f9f9f9; border-left: 4px solid #ff9800;">
+    <h3 style="color: #ff9800; margin-bottom: 10px;">❓ How to get your token?</h3>
+    <ol style="margin-left: 20px; line-height: 1.8; font-size: 14px;">
+        <li>Register as a participant</li>
+        <li>Wait for the admin to execute the protocol</li>
+        <li>Your token will be displayed here or sent via the system</li>
+        <li>Copy your token and paste it above</li>
+        <li>Log in to access shared files!</li>
+    </ol>
+</div>
+
+{% endblock %}

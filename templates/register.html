@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Cloud Data Sharing{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>📝 Register as Participant</h2>
+    
+    {% if not state.k %}
+        <div class="alert alert-error">
+            ❌ Admin has not configured the group yet. Please ask the administrator to set up the system first.
+        </div>
+    {% elif state.protocol_run %}
+        <div class="alert alert-error">
+            ❌ Protocol has already been executed. Registration is now closed. Please log in with your credentials.
+        </div>
+    {% else %}
+        <div class="info-box">
+            ℹ️ The group will have a maximum of <strong>{{ state.v }}</strong> participants (k²+k+1 = {{ state.k }}²+{{ state.k }}+1).
+            <br/>Currently registered: <strong>{{ state.registrations | length }}/{{ state.v }}</strong>
+        </div>
+
+        <form method="POST" action="/register">
+            <div class="form-group">
+                <label for="name">Your Name/ID:</label>
+                <input type="text" id="name" name="name" required placeholder="e.g., Alice, Device_1, Participant_A" 
+                       minlength="2" maxlength="50" pattern="[a-zA-Z0-9_-]+" 
+                       title="Use alphanumeric, dash, or underscore only">
+            </div>
+            
+            <div class="info-box">
+                <strong>After Registration:</strong>
+                <ol style="margin-top: 10px; margin-left: 15px;">
+                    <li>Wait for the admin to execute the key agreement protocol</li>
+                    <li>You will receive a unique authentication token</li>
+                    <li>Use that token to log in and access shared files</li>
+                </ol>
+            </div>
+
+            <button type="submit">Register & Join Group</button>
+        </form>
+    {% endif %}
+
+    <div style="margin-top: 30px; text-align: center; border-top: 1px solid #ddd; padding-top: 20px;">
+        <p style="margin-bottom: 10px;">Already registered?</p>
+        <a href="/login" style="color: #667eea; text-decoration: none;">Go to Login →</a>
+    </div>
+</div>
+
+{% if state.registrations %}
+<div class="card">
+    <h2>📋 Current Registrations</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Participant Name</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for name, idx in state.registrations.items() %}
+            <tr>
+                <td>{{ idx + 1 }}</td>
+                <td>{{ name }}</td>
+                <td>✓ Registered</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% endblock %}
